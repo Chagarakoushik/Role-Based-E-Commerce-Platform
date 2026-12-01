@@ -11,6 +11,9 @@ import RegisterPage from './pages/RegisterPage';
 import WishlistPage from './pages/WishlistPage';
 import CartPage from './pages/CartPage';
 import ProductFormPage from './pages/ProductFormPage';
+import OrdersPage from './pages/OrdersPage';
+import SellerDashboardPage from './pages/SellerDashboardPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 
 export default function App() {
   return (
@@ -54,6 +57,30 @@ export default function App() {
                   element={
                     <ProtectedRoute allowedRoles={['admin', 'sales']}>
                       <ProductFormPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/orders"
+                  element={
+                    <ProtectedRoute>
+                      <OrdersPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/seller/dashboard"
+                  element={
+                    <ProtectedRoute allowedRoles={['sales', 'admin']}>
+                      <SellerDashboardPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/dashboard"
+                  element={
+                    <ProtectedRoute allowedRoles={['admin']}>
+                      <AdminDashboardPage />
                     </ProtectedRoute>
                   }
                 />

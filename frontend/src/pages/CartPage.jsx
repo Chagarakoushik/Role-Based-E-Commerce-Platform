@@ -3,10 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { CreditCard, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatCurrency } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
+import { initiateRazorpayCheckout } from '../utils/razorpay';
 
-export default function CartPage({ onCheckout }) {
-  const { cart, updateCartQuantity, removeFromCart } = useStore();
+export default function CartPage() {
+  const { user } = useAuth();
+  const { cart, updateCartQuantity, removeFromCart, clearCartLocal } = useStore();
   const navigate = useNavigate();
 
   const [shippingAddress, setShippingAddress] = useState({
@@ -34,16 +37,21 @@ export default function CartPage({ onCheckout }) {
 
   const handleProceedToPay = async (e) => {
     e.preventDefault();
-    if (!onCheckout) {
-      toast.error('Checkout handler is not connected yet.');
-      return;
-    }
     setProcessing(true);
-    try {
-      await onCheckout(shippingAddress, () => navigate('/orders'));
-    } finally {
-      setProcessing(false);
-    }
+    await initiateRazorpayCheckout({
+      user,
+      shippingAddress,
+      onVerifiedSuccess: () => {
+        clearCartLocal();
+        toast.success('Payment verified! Order placed successfully.');
+        setProcessing(false);
+        navigate('/orders');
+      },
+      onError: (message) => {
+        toast.error(message);
+        setProcessing(false);
+      },
+    });
   };
 
   return (
