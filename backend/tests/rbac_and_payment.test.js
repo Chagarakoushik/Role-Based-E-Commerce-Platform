@@ -1,10 +1,47 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import http from 'node:http';
+import { PassThrough } from 'node:stream';
 import createApp from '../src/app.js';
 import { authorizeRoles } from '../src/middleware/authMiddleware.js';
 import { verifyRazorpaySignature } from '../src/config/razorpay.js';
 import User from '../src/models/User.js';
+
+const invokeApp = (app, { method = 'GET', url = '/', headers = {} }) => {
+  return new Promise((resolve, reject) => {
+    const socket = new PassThrough();
+    const req = new http.IncomingMessage(socket);
+    req.method = method;
+    req.url = url;
+    req.headers = headers;
+
+    const res = new http.ServerResponse(req);
+    const chunks = [];
+    res.write = (chunk) => {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      return true;
+    };
+    res.end = (chunk) => {
+      if (chunk) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      }
+      const rawBody = Buffer.concat(chunks).toString('utf8');
+      let json = null;
+      try {
+        json = rawBody ? JSON.parse(rawBody) : null;
+      } catch {
+        json = rawBody;
+      }
+      resolve({ status: res.statusCode, body: json });
+    };
+
+    app.handle(req, res, (err) => {
+      if (err) reject(err);
+    });
+    req.push(null);
+  });
+};
 
 test('verifyRazorpaySignature validates genuine HMAC-SHA256 signature and rejects tampered payloads', () => {
   const secret = 'rzp_test_secret_12345';
@@ -54,7 +91,6 @@ test('User model hashes password with bcrypt before saving', async () => {
     role: 'user',
   });
 
-  // Trigger mongoose pre-save hook directly without DB connection
   await new Promise((resolve, reject) => {
     user.constructor.schema.s.hooks.execPre('save', user, [], (err) => {
       if (err) return reject(err);
@@ -71,31 +107,22 @@ test('User model hashes password with bcrypt before saving', async () => {
 test('Express API exposes /api/health and enforces 401 on protected routes without token', async () => {
   process.env.NODE_ENV = 'test';
   const app = createApp();
-  const server = app.listen(0);
 
-  try {
-    const { port } = server.address();
-    const baseUrl = `http://127.0.0.1:${port}`;
+  const healthRes = await invokeApp(app, { method: 'GET', url: '/api/health' });
+  assert.equal(healthRes.status, 200);
+  assert.equal(healthRes.body.success, true);
+  assert.equal(healthRes.body.status, 'ok');
 
-    const healthRes = await fetch(`${baseUrl}/api/health`);
-    assert.equal(healthRes.status, 200);
-    const healthBody = await healthRes.json();
-    assert.equal(healthBody.success, true);
-    assert.equal(healthBody.status, 'ok');
+  const protectedPaths = [
+    { method: 'GET', url: '/api/users' },
+    { method: 'GET', url: '/api/orders' },
+    { method: 'GET', url: '/api/cart' },
+    { method: 'GET', url: '/api/wishlist' },
+    { method: 'POST', url: '/api/products' },
+  ];
 
-    const protectedPaths = [
-      { method: 'GET', path: '/api/users' },
-      { method: 'GET', path: '/api/orders' },
-      { method: 'GET', path: '/api/cart' },
-      { method: 'GET', path: '/api/wishlist' },
-      { method: 'POST', path: '/api/products' },
-    ];
-
-    for (const endpoint of protectedPaths) {
-      const res = await fetch(`${baseUrl}${endpoint.path}`, { method: endpoint.method });
-      assert.equal(res.status, 401, `${endpoint.method} ${endpoint.path} should return 401`);
-    }
-  } finally {
-    await new Promise((resolve) => server.close(resolve));
+  for (const endpoint of protectedPaths) {
+    const res = await invokeApp(app, endpoint);
+    assert.equal(res.status, 401, `${endpoint.method} ${endpoint.url} should return 401`);
   }
 });
