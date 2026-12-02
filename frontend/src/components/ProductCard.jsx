@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Edit3, Heart, ShoppingCart, Trash2 } from 'lucide-react';
+import { Check, Edit3, Heart, ShoppingCart, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatCurrency } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -7,16 +7,21 @@ import { useStore } from '../context/StoreContext';
 
 export default function ProductCard({ product, onDelete }) {
   const { user, isAuthenticated } = useAuth();
-  const { addToCart, toggleWishlist, wishlistIds } = useStore();
+  const { addToCart, toggleWishlist, wishlistIds, cartProductIds } = useStore();
   const navigate = useNavigate();
 
   const isWishlisted = wishlistIds.has(product._id);
+  const isInCart = cartProductIds.has(product._id);
   const sellerId = product.seller?._id || product.seller;
   const canEditOrDelete =
     user && (user.role === 'admin' || (user.role === 'sales' && sellerId === user._id));
 
   const handleAddToCart = async (e) => {
     e.preventDefault();
+    if (isInCart) {
+      navigate('/cart');
+      return;
+    }
     if (!isAuthenticated) {
       toast.error('Please sign in to add items to your cart');
       navigate('/login');
@@ -114,11 +119,24 @@ export default function ProductCard({ product, onDelete }) {
 
             <button
               onClick={handleAddToCart}
-              disabled={product.stock < 1}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+              disabled={!isInCart && product.stock < 1}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-white transition disabled:cursor-not-allowed disabled:bg-slate-300 ${
+                isInCart
+                  ? 'bg-emerald-600 hover:bg-emerald-700'
+                  : 'bg-indigo-600 hover:bg-indigo-700'
+              }`}
             >
-              <ShoppingCart className="h-3.5 w-3.5" />
-              Add
+              {isInCart ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  Added to Cart
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="h-3.5 w-3.5" />
+                  Add
+                </>
+              )}
             </button>
           </div>
         </div>

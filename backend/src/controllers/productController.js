@@ -113,24 +113,19 @@ export const getProductById = asyncHandler(async (req, res) => {
 });
 
 export const createProduct = asyncHandler(async (req, res) => {
-  const { name, description, price, category, stock, imageUrl: providedImageUrl } = req.body;
+  const { name, description, price, category, stock } = req.body;
 
   if (!name || !description || price === undefined || !category) {
     throw new AppError('Name, description, price, and category are required.', 400);
   }
 
-  let imageUrl = providedImageUrl;
-  let cloudinaryPublicId = '';
-
-  if (req.file) {
-    const uploadResult = await uploadBufferToCloudinary(req.file.buffer);
-    imageUrl = uploadResult.secure_url;
-    cloudinaryPublicId = uploadResult.public_id;
+  if (!req.file) {
+    throw new AppError('Product image file is required for Cloudinary upload.', 400);
   }
 
-  if (!imageUrl) {
-    throw new AppError('Product image file is required.', 400);
-  }
+  const uploadResult = await uploadBufferToCloudinary(req.file.buffer);
+  const imageUrl = uploadResult.secure_url;
+  const cloudinaryPublicId = uploadResult.public_id;
 
   const product = await Product.create({
     name,

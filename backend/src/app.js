@@ -8,6 +8,7 @@ import productRoutes from './routes/productRoutes.js';
 import cartRoutes from './routes/cartRoutes.js';
 import wishlistRoutes from './routes/wishlistRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
+import transactionRoutes from './routes/transactionRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorMiddleware.js';
 
 const createApp = () => {
@@ -47,6 +48,7 @@ const createApp = () => {
   app.use('/api/cart', cartRoutes);
   app.use('/api/wishlist', wishlistRoutes);
   app.use('/api/orders', orderRoutes);
+  app.use('/api/transactions', transactionRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

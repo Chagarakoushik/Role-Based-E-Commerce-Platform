@@ -45,6 +45,11 @@ export const StoreProvider = ({ children }) => {
     [wishlist]
   );
 
+  const cartProductIds = useMemo(
+    () => new Set(cart.items.map((item) => item.product?._id || item.product)),
+    [cart.items]
+  );
+
   const addToCart = async (productId, quantity = 1) => {
     const { data } = await api.post('/cart', { productId, quantity });
     setCart({
@@ -94,6 +99,7 @@ export const StoreProvider = ({ children }) => {
     <StoreContext.Provider
       value={{
         cart,
+        cartProductIds,
         wishlist,
         wishlistIds,
         storeLoading,

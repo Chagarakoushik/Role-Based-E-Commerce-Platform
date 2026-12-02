@@ -30,7 +30,7 @@ export const initiateRazorpayCheckout = async ({
     }
 
     const { data } = await api.post('/orders/create-razorpay-order');
-    const { order, keyId } = data;
+    const { order, keyId, totalAmount } = data;
 
     const options = {
       key: keyId || import.meta.env.VITE_RAZORPAY_KEY_ID,
@@ -71,7 +71,16 @@ export const initiateRazorpayCheckout = async ({
 
     const razorpayInstance = new window.Razorpay(options);
     razorpayInstance.on('payment.failed', (failure) => {
-      onError?.(failure.error?.description || 'Razorpay payment failed.');
+      const reason = failure.error?.description || 'Razorpay payment failed.';
+      api
+        .post('/transactions/failed', {
+          razorpay_order_id: failure.error?.metadata?.order_id || order.id,
+          razorpay_payment_id: failure.error?.metadata?.payment_id || '',
+          amount: totalAmount,
+          reason,
+        })
+        .catch(() => {});
+      onError?.(reason);
     });
     razorpayInstance.open();
   } catch (err) {

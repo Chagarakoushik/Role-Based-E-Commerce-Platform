@@ -1,6 +1,7 @@
 import Cart from '../models/Cart.js';
 import Order, { ORDER_STATUSES } from '../models/Order.js';
 import Product from '../models/Product.js';
+import Transaction from '../models/Transaction.js';
 import User from '../models/User.js';
 import { getRazorpayClient, verifyRazorpaySignature } from '../config/razorpay.js';
 import { AppError, asyncHandler } from '../utils/asyncHandler.js';
@@ -116,6 +117,22 @@ export const verifyPaymentAndCreateOrder = asyncHandler(async (req, res) => {
     razorpaySignature: razorpay_signature,
     paymentStatus: 'paid',
     status: 'placed',
+  });
+
+  const uniqueSellers = Array.from(
+    new Set(orderItems.map((item) => item.seller.toString()))
+  );
+
+  await Transaction.create({
+    user: req.user._id,
+    order: order._id,
+    sellers: uniqueSellers,
+    razorpayOrderId: razorpay_order_id,
+    razorpayPaymentId: razorpay_payment_id,
+    amount: totalAmount,
+    currency: 'INR',
+    paymentGateway: 'Razorpay',
+    status: 'paid',
   });
 
   await Promise.all(
