@@ -124,7 +124,7 @@ See [`.env.example`](./.env.example), [`backend/.env.example`](./backend/.env.ex
 ## Live Deployment URLs
 
 - **Live Frontend (Vercel):** `https://<your-vercel-app>.vercel.app` *(Update after Vercel import)*
-- **Live Backend (Render):** `https://<your-render-service>.onrender.com` *(Update after Render deploy)*
+- **Live Backend (Render):** https://role-based-e-commerce-platform-yubz.onrender.com
 
 ### Deploying to Render (Backend) & Vercel (Frontend)
 1. **Render:** Connect the GitHub repository using [`render.yaml`](./render.yaml) (Root Directory: `backend`, Build: `npm install`, Start: `npm start`). Add all secrets from `backend/.env.example` in Render's Environment dashboard and set `CLIENT_URL` to your Vercel URL.

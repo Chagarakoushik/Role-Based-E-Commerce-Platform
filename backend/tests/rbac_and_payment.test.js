@@ -118,6 +118,10 @@ test('Express API exposes /api/health and enforces 401 on protected routes witho
   process.env.NODE_ENV = 'test';
   const app = createApp();
 
+  const rootRes = await invokeApp(app, { method: 'GET', url: '/' });
+  assert.equal(rootRes.status, 200);
+  assert.equal(rootRes.body.success, true);
+
   const healthRes = await invokeApp(app, { method: 'GET', url: '/api/health' });
   assert.equal(healthRes.status, 200);
   assert.equal(healthRes.body.success, true);
@@ -136,6 +140,16 @@ test('Express API exposes /api/health and enforces 401 on protected routes witho
     const res = await invokeApp(app, endpoint);
     assert.equal(res.status, 401, `${endpoint.method} ${endpoint.url} should return 401`);
   }
+
+  const corsPreflight = await invokeApp(app, {
+    method: 'OPTIONS',
+    url: '/api/auth/login',
+    headers: {
+      origin: 'https://role-based-ecommerce.vercel.app',
+      'access-control-request-method': 'POST',
+    },
+  });
+  assert.equal(corsPreflight.status, 204);
 });
 
 test('Backend enforces 403 RBAC & ownership rules across routes (not just UI)', async (t) => {

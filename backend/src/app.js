@@ -16,27 +16,57 @@ const createApp = () => {
 
   const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
     .split(',')
-    .map((o) => o.trim())
+    .map((o) => o.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
-  app.use(helmet());
+  const isOriginAllowed = (origin) => {
+    if (!origin) return true;
+    const normalized = origin.replace(/\/+$/, '');
+    if (allowedOrigins.includes('*') || allowedOrigins.includes(normalized)) {
+      return true;
+    }
+    if (normalized === 'http://localhost:5173' || normalized === 'http://127.0.0.1:5173') {
+      return true;
+    }
+    if (/^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized)) {
+      return true;
+    }
+    return false;
+  };
+
+  const corsOptions = {
+    origin: (origin, callback) => {
+      if (isOriginAllowed(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  };
+
   app.use(
-    cors({
-      origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
-          return callback(null, true);
-        }
-        return callback(new Error('Not allowed by CORS'));
-      },
-      credentials: true,
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
     })
   );
+  app.use(cors(corsOptions));
+  app.options('*', cors(corsOptions));
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true }));
 
   if (process.env.NODE_ENV !== 'test') {
     app.use(morgan('dev'));
   }
+
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      success: true,
+      message: 'RoleCart E-Commerce API is running',
+      health: '/api/health',
+    });
+  });
 
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ success: true, status: 'ok', timestamp: new Date().toISOString() });
