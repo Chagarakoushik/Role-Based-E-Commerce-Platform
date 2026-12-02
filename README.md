@@ -123,21 +123,21 @@ See [`.env.example`](./.env.example), [`backend/.env.example`](./backend/.env.ex
 
 ## Live Deployment URLs
 
-- **Live Frontend (Vercel):** `https://<your-vercel-app>.vercel.app` *(Update after Vercel import)*
-- **Live Backend (Render):** https://role-based-e-commerce-platform-yubz.onrender.com
+- **Live Frontend (Vercel):** `https://role-based-e-commerce-platform-mzbq.vercel.app/` 
+- **Live Backend (Render):** `https://role-based-e-commerce-platform-yubz.onrender.com`
 
-### Deploying to Render (Backend) & Vercel (Frontend)
-1. **Render:** Connect the GitHub repository using [`render.yaml`](./render.yaml) (Root Directory: `backend`, Build: `npm install`, Start: `npm start`). Add all secrets from `backend/.env.example` in Render's Environment dashboard and set `CLIENT_URL` to your Vercel URL.
-2. **Vercel:** Import the GitHub repository with Root Directory `frontend`, Build Command `npm run build`, Output Directory `dist`. Set `VITE_API_URL` to `https://<your-render-service>.onrender.com/api` and `VITE_RAZORPAY_KEY_ID` to your Razorpay test key. [`frontend/vercel.json`](./frontend/vercel.json) handles SPA client-side routing rewrites.
 
 ---
 
 ## Screenshots
 
-> Add 2–3 screenshots of the deployed application here before final submission:
-> - `docs/screenshots/catalog.png` — Product listing, search, and filters
-> - `docs/screenshots/checkout.png` — Cart and Razorpay test checkout
-> - `docs/screenshots/admin-dashboard.png` — Role-based Admin / Seller dashboard
+<img width="1917" height="1023" alt="image" src="https://github.com/user-attachments/assets/ce895bab-bc2c-4074-94a2-b45223243bd4" />
+<img width="1917" height="1010" alt="image" src="https://github.com/user-attachments/assets/67bd5e6f-8c17-479d-bb47-b593a3b09479" />
+<img width="1917" height="1010" alt="image" src="https://github.com/user-attachments/assets/fd394102-e63a-471b-89bc-2714234c9e29" />
+<img width="1917" height="1018" alt="image" src="https://github.com/user-attachments/assets/2e3c6a6d-5e5c-43ac-9c9d-9924752e702d" />
+<img width="1917" height="1020" alt="image" src="https://github.com/user-attachments/assets/9da75f9a-39d4-4333-8510-ca4a8646cb59" />
+<img width="1916" height="1018" alt="image" src="https://github.com/user-attachments/assets/af755e3b-d9ca-498a-aa3e-12e8b299d862" />
+
 
 ---
 
