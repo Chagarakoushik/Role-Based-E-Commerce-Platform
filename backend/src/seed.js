@@ -6,6 +6,7 @@ import Product from './models/Product.js';
 import Cart from './models/Cart.js';
 import Wishlist from './models/Wishlist.js';
 import Order from './models/Order.js';
+import Transaction from './models/Transaction.js';
 
 const DEMO_USERS = [
   {
@@ -44,6 +45,7 @@ const seedDatabase = async () => {
       Cart.deleteMany({}),
       Wishlist.deleteMany({}),
       Order.deleteMany({}),
+      Transaction.deleteMany({}),
     ]);
 
     const createdUsers = [];

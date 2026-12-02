@@ -7,6 +7,7 @@ import {
   Menu,
   Package,
   PlusCircle,
+  Receipt,
   ShoppingBag,
   ShoppingCart,
   Store,
@@ -83,10 +84,16 @@ export default function Navbar() {
           )}
 
           {isAuthenticated && (
-            <NavLink to="/orders" className={navLinkClass}>
-              <Package className="h-4 w-4" />
-              Orders
-            </NavLink>
+            <>
+              <NavLink to="/orders" className={navLinkClass}>
+                <Package className="h-4 w-4" />
+                Orders
+              </NavLink>
+              <NavLink to="/transactions" className={navLinkClass}>
+                <Receipt className="h-4 w-4" />
+                Transactions
+              </NavLink>
+            </>
           )}
         </nav>
 
@@ -233,6 +240,14 @@ export default function Navbar() {
                 >
                   <Package className="h-4 w-4" />
                   Orders
+                </NavLink>
+                <NavLink
+                  to="/transactions"
+                  className={navLinkClass}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <Receipt className="h-4 w-4" />
+                  Transactions
                 </NavLink>
                 <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-3">
                   <div className="flex items-center gap-2">

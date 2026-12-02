@@ -12,6 +12,7 @@ import WishlistPage from './pages/WishlistPage';
 import CartPage from './pages/CartPage';
 import ProductFormPage from './pages/ProductFormPage';
 import OrdersPage from './pages/OrdersPage';
+import TransactionsPage from './pages/TransactionsPage';
 import SellerDashboardPage from './pages/SellerDashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 
@@ -65,6 +66,14 @@ export default function App() {
                   element={
                     <ProtectedRoute>
                       <OrdersPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/transactions"
+                  element={
+                    <ProtectedRoute>
+                      <TransactionsPage />
                     </ProtectedRoute>
                   }
                 />
